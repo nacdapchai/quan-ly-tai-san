@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Asset {
+  id             String   @id
+  name           String
+  category       String   @default("Khác")
+  status         String   @default("Sẵn sàng")
+  assignedTo     String   @default("Kho")
+  location       String?
+  project        String?  // MỚI: Dự án đang phân bổ
+  purchaseDate   String?  // MỚI: Ngày mua (Định dạng YYYY-MM-DD)
+  warrantyExpiry String?  // MỚI: Hạn bảo hành (Định dạng YYYY-MM-DD)
+  notes          String?
+
+  histories      AssetHistory[]
+}
+
+model AssetHistory {
+  id          String   @id @default(cuid())
+  assetId     String
+  action      String
+  performedBy String
+  date        DateTime @default(now())
+  notes       String?
+
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+}
